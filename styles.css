@@ -1,0 +1,426 @@
+/* PDFdown toolbar button & in-place progress (matched to mord & PDFView) */
+.pdfdown-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdfdown-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #18181b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.pdfdown-export-btn:hover:not(:disabled) {
+  background: #27272a;
+}
+
+.pdfdown-export-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.7);
+}
+
+.pdfdown-export-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dark .pdfdown-export-btn {
+  background: #f9fafb;
+  color: #151517;
+}
+
+.dark .pdfdown-export-btn:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.pdfdown-export-btn svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.pdfdown-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: rgba(255, 255, 255, 0.72);
+  color: #27272a;
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dark .pdfdown-progress-pill {
+  background: #222224;
+  color: #e4e4e7;
+}
+
+.pdfdown-spinner {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: pdfdown-spin 0.8s linear infinite;
+}
+
+@keyframes pdfdown-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pdfdown-progress-text {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdfdown-cancel-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease, color 120ms ease;
+}
+
+.pdfdown-cancel-btn:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: #dc2626;
+}
+
+.dark .pdfdown-cancel-btn:hover {
+  color: #f87171;
+}
+
+.pdfdown-cancel-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* PDFdown settings page (unified with Pagella SettingsView) */
+.pdfdown-settings {
+  --pd-panel: #fafafa;
+  --pd-raised: #ffffff;
+  --pd-border: #e4e4e7;
+  --pd-input-border: #e4e4e7;
+  --pd-focus: #71717a;
+  --pd-text: #18181b;
+  --pd-muted: #71717a;
+  --pd-inverse-bg: #18181b;
+  --pd-inverse-fg: #ffffff;
+  --pd-ok: #16a34a;
+  --pd-warn: #d97706;
+  --pd-danger: #dc2626;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--pd-text);
+}
+
+.dark .pdfdown-settings {
+  --pd-panel: #1b1b1c;
+  --pd-raised: #18181a;
+  --pd-border: #2c2c2e;
+  --pd-input-border: #3f3f46;
+  --pd-focus: #63666c;
+  --pd-text: #f9fafb;
+  --pd-muted: #a1a1aa;
+  --pd-inverse-bg: #f9fafb;
+  --pd-inverse-fg: #18181b;
+  --pd-ok: #4ade80;
+  --pd-warn: #fbbf24;
+  --pd-danger: #f87171;
+}
+
+.pdfdown-settings-header h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--pd-text);
+}
+
+.pdfdown-settings-header p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--pd-muted);
+}
+
+.pdfdown-card {
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--pd-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pdfdown-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pdfdown-card-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pd-text);
+}
+
+.pdfdown-card-head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--pd-muted);
+}
+
+.pdfdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--pd-border);
+  background: var(--pd-raised);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--pd-muted);
+  white-space: nowrap;
+}
+
+.pdfdown-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pdfdown-badge.ok {
+  color: var(--pd-ok);
+  border-color: color-mix(in srgb, var(--pd-ok) 32%, transparent);
+}
+
+.pdfdown-badge.warn {
+  color: var(--pd-warn);
+  border-color: color-mix(in srgb, var(--pd-warn) 32%, transparent);
+}
+
+.pdfdown-badge.error {
+  color: var(--pd-danger);
+  border-color: color-mix(in srgb, var(--pd-danger) 32%, transparent);
+}
+
+.pdfdown-bundle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdfdown-bundle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  background: var(--pd-raised);
+}
+
+.pdfdown-bundle-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pdfdown-bundle-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--pd-text);
+}
+
+.pdfdown-bundle-desc {
+  font-size: 11.5px;
+  color: var(--pd-muted);
+  line-height: 1.45;
+}
+
+.pdfdown-bundle-status {
+  flex: none;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pd-muted);
+}
+
+.pdfdown-bundle-status.installed {
+  color: var(--pd-ok);
+}
+
+.pdfdown-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  background: var(--pd-raised);
+}
+
+.pdfdown-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--pd-text);
+}
+
+.pdfdown-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pd-border);
+  overflow: hidden;
+}
+
+.pdfdown-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pd-inverse-bg);
+  transition: width 180ms ease;
+}
+
+.pdfdown-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdfdown-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid var(--pd-input-border);
+  background: var(--pd-raised);
+  color: var(--pd-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.pdfdown-btn:hover:not(:disabled) {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.pdfdown-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pdfdown-btn-primary {
+  background: var(--pd-inverse-bg);
+  border-color: var(--pd-inverse-bg);
+  color: var(--pd-inverse-fg);
+}
+
+.pdfdown-btn-primary:hover:not(:disabled) {
+  background: var(--pd-inverse-bg);
+  opacity: 0.88;
+}
+
+.pdfdown-btn-danger {
+  color: var(--pd-danger);
+}
+
+.pdfdown-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--pd-muted);
+}
+
+.pdfdown-field input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--pd-input-border);
+  border-radius: 8px;
+  background: var(--pd-raised);
+  color: var(--pd-text);
+  font-size: 12px;
+  font-family: ui-monospace, Consolas, monospace;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+
+.pdfdown-field input:focus {
+  border-color: var(--pd-focus);
+}
+
+.pdfdown-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--pd-muted);
+}
+
+.pdfdown-note code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+}
+
+.pdfdown-error-box {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--pd-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--pd-danger) 8%, transparent);
+  color: var(--pd-danger);
+  font-size: 12px;
+  line-height: 1.5;
+}

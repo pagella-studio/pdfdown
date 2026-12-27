@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "releaseTag": "v1.0.0",
+  "defaultBaseUrl": "https://github.com/pagella-studio/pdfdown/releases/download/v1.0.0",
+  "bundles": [
+    {
+      "id": "runtime-win64",
+      "label": "运行库（win-x64）",
+      "description": "onnxruntime、pypdfium2、pdfminer.six、numpy",
+      "filename": "pdfdown-runtime-win64.zip",
+      "targetSubdir": "runtime",
+      "expectedBytes": 50681442,
+      "maxBytes": 104857600,
+      "required": true,
+      "sha256": "c2c0a2de35373fbd3896509e156197ea962e2f395e4f5d0f0a5b01cc8b0d5d35"
+    },
+    {
+      "id": "layout-model",
+      "label": "版面模型",
+      "description": "DocLayout-YOLO ONNX，识别分栏、图表与公式区域",
+      "filename": "pdfdown-layout-model.zip",
+      "targetSubdir": "models/layout",
+      "expectedBytes": 64827538,
+      "maxBytes": 104857600,
+      "required": false,
+      "sha256": "82c19f09e263a1de7b81c74208198b71b9e3ef006beb6adf74351fb3f113c0e9"
+    },
+    {
+      "id": "formula-encoder",
+      "label": "公式编码模型",
+      "description": "Pix2Text-MFR ONNX 视觉编码器",
+      "filename": "pdfdown-formula-encoder.zip",
+      "targetSubdir": "models/formula/encoder",
+      "expectedBytes": 81109993,
+      "maxBytes": 104857600,
+      "required": true,
+      "sha256": "0cd52724c78dd22a45b8c905ded75f6d0f92c9067c5c7fe86346feb9335d8c3a"
+    },
+    {
+      "id": "formula-decoder",
+      "label": "公式解码模型",
+      "description": "Pix2Text-MFR ONNX LaTeX 解码器与词表",
+      "filename": "pdfdown-formula-decoder.zip",
+      "targetSubdir": "models/formula/decoder",
+      "expectedBytes": 27683250,
+      "maxBytes": 104857600,
+      "required": true,
+      "sha256": "1751007c1d7980f97918d699b516d92da5c01300d5571e80d691a904bf98bb43"
+    }
+  ]
+}

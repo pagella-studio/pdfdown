@@ -1,0 +1,22 @@
+{
+  "id": "pdfdown",
+  "name": "PDFdown",
+  "version": "1.0.0",
+  "author": "Pagella Studio",
+  "repository": "pagella-studio/pdfdown",
+  "description": "将文字型 PDF 离线转换为结构化 Markdown。",
+  "releaseNotes": "首个开源版本。",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-27",
+      "summary": "首个开源版本",
+      "items": [
+        { "tag": "feat", "text": "支持文字型期刊 PDF 离线转 Markdown：ONNX 块优先版面解析、双栏阅读顺序、三线表与网格表坐标还原" },
+        { "tag": "feat", "text": "支持 Pix2Text-MFR ONNX 公式识别与编号配对、封面与页眉过滤、独立设置页补全依赖及导出后自动分屏对照" }
+      ]
+    }
+  ],
+  "main": "main.js",
+  "style": "styles.css"
+}
