@@ -316,16 +316,39 @@ class OnnxFormulaRecognizer:
         text = re.sub(r"(\d)\s+\.\s+(\d)", r"\1.\2", text)
         return text.strip()
 
-    def recognize(self, crop_image: Any) -> str | None:
+    @staticmethod
+    def _is_degenerating(generated: list[int]) -> bool:
+        n = len(generated)
+        if n >= 12 and len(set(generated[-10:])) == 1:
+            return True
+        for period in range(2, 9):
+            reps = 5 if period <= 3 else 4
+            span = period * reps
+            if n >= span + 1:
+                tail = generated[-span:]
+                unit = tail[:period]
+                if tail == unit * reps:
+                    return True
+        return False
+
+    def recognize_checked(self, crop_image: Any, max_tokens: int | None = None) -> tuple[str | None, bool]:
+        """Recognize formula crop and return `(latex, is_complete)`.
+
+        Returns `(None, False)` if the decoder enters a repetition loop or truncates
+        at `max_tokens` without emitting EOS, so callers can safely fall back to
+        a high-DPI cropped formula image instead of emitting broken LaTeX.
+        """
         if not self.available or crop_image is None:
-            return None
+            return None, False
+        limit = max_tokens if max_tokens is not None else self.max_tokens
         try:
             pixel_values = self._preprocess(crop_image)
             enc_inp = self.encoder.get_inputs()[0].name
             enc_out = self.encoder.run(None, {enc_inp: pixel_values})[0]
             dec_inputs = {inp.name for inp in self.decoder.get_inputs()}
             generated = [self.decoder_start_id]
-            for _ in range(self.max_tokens):
+            ended_cleanly = False
+            for _ in range(limit):
                 feed: dict[str, Any] = {}
                 ids_arr = np.asarray([generated], dtype=np.int64)
                 if "input_ids" in dec_inputs:
@@ -339,9 +362,18 @@ class OnnxFormulaRecognizer:
                 logits = self.decoder.run(None, feed)[0]
                 next_id = int(np.argmax(logits[0, -1, :]))
                 if next_id == self.eos_id:
+                    ended_cleanly = True
                     break
                 generated.append(next_id)
+                if self._is_degenerating(generated):
+                    return None, False
+            if not ended_cleanly:
+                return None, False
             latex = self._decode_tokens(generated)
-            return latex if latex else None
+            return (latex, True) if latex else (None, False)
         except Exception:
-            return None
+            return None, False
+
+    def recognize(self, crop_image: Any) -> str | None:
+        latex, ok = self.recognize_checked(crop_image)
+        return latex if ok else None

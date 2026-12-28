@@ -201,7 +201,7 @@ test("PDFdown isolates multi-tab toolbar state, supports cancel, and opens resul
   assert.ok(convProc);
   const task = JSON.parse(convProc.written[0]);
   assert.equal(task.pdfPath, "C:\\Work\\paperA.pdf");
-  assert.equal(task.outputRoot, "C:\\Work\\PDFdown");
+  assert.equal(task.outputRoot, "C:\\Work");
 
   convProc.emit({
     type: "stdout",
@@ -220,7 +220,7 @@ test("PDFdown isolates multi-tab toolbar state, supports cancel, and opens resul
     type: "stdout",
     line: JSON.stringify({
       type: "done",
-      mdPath: "C:\\Work\\PDFdown\\paperA\\paperA.md",
+      mdPath: "C:\\Work\\paperA\\paperA.md",
       pages: 5,
       figures: 2,
       tables: 1,
@@ -231,8 +231,11 @@ test("PDFdown isolates multi-tab toolbar state, supports cancel, and opens resul
   await new Promise((r) => setTimeout(r, 10));
 
   assert.equal(openedFiles.length, 1);
-  assert.equal(openedFiles[0].path, "C:\\Work\\PDFdown\\paperA\\paperA.md");
+  assert.equal(openedFiles[0].path, "C:\\Work\\paperA\\paperA.md");
   assert.equal(openedFiles[0].opts?.targetGroup, "other");
+  const savedDirEl = hostA.find((el) => el.className === "pdfdown-saved-dir");
+  assert.ok(savedDirEl);
+  assert.equal(savedDirEl.textContent, "C:\\Work\\paperA");
 
   // Now test cancel on paperB.
   const btnB = hostB.find((el) => el.className === "pdfdown-export-btn");

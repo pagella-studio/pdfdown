@@ -29,10 +29,19 @@ except Exception:  # pragma: no cover
 
 try:
     from pdfminer.high_level import extract_pages as pdfminer_extract_pages  # type: ignore
-    from pdfminer.layout import LTChar, LTFigure, LTImage, LTTextContainer, LTTextLine  # type: ignore
+    from pdfminer.layout import (  # type: ignore
+        LTChar,
+        LTCurve,
+        LTFigure,
+        LTImage,
+        LTLine,
+        LTRect,
+        LTTextContainer,
+        LTTextLine,
+    )
 except Exception:  # pragma: no cover
     pdfminer_extract_pages = None
-    LTChar = LTFigure = LTImage = LTTextContainer = LTTextLine = None  # type: ignore
+    LTChar = LTCurve = LTFigure = LTImage = LTLine = LTRect = LTTextContainer = LTTextLine = None  # type: ignore
 
 try:
     from PIL import Image
@@ -111,6 +120,7 @@ class PageData:
     lines: list[TextLine] = field(default_factory=list)
     graphics: list[GraphicRegion] = field(default_factory=list)
     tables: list[ExtractedTable] = field(default_factory=list)
+    h_rules: list[tuple[float, float, float]] = field(default_factory=list)  # (y, x0, x1)
     non_ws_char_count: int = 0
 
 
@@ -342,6 +352,18 @@ class PdfDocumentExtractor:
             except Exception:
                 pass
 
+        h_rules: list[tuple[float, float, float]] = []
+        if hasattr(page, "get_drawings"):
+            try:
+                for d in page.get_drawings() or []:
+                    rect = d.get("rect")
+                    if rect is not None:
+                        rx0, ry0, rx1, ry1 = float(rect.x0), float(rect.y0), float(rect.x1), float(rect.y1)
+                        if (rx1 - rx0) >= 8.0 and (ry1 - ry0) <= 3.0:
+                            h_rules.append(((ry0 + ry1) / 2.0, rx0, rx1))
+            except Exception:
+                pass
+
         return PageData(
             page_number=page_number,
             width=pw,
@@ -349,6 +371,7 @@ class PdfDocumentExtractor:
             lines=lines,
             graphics=graphics,
             tables=tables,
+            h_rules=h_rules,
             non_ws_char_count=non_ws,
         )
 
@@ -360,10 +383,112 @@ class PdfDocumentExtractor:
         pw, ph = float(lt_page.width), float(lt_page.height)
         lines: list[TextLine] = []
         graphics: list[GraphicRegion] = []
+        h_rules: list[tuple[float, float, float]] = []
         non_ws = 0
 
-        def walk(elem: Any) -> None:
+        def _char_baseline(ch: Any) -> float:
+            mat = getattr(ch, "matrix", None)
+            if mat is not None and len(mat) >= 6:
+                return ph - float(mat[5])
+            return ph - float(ch.y0)
+
+        def _make_space_span(ref_char: Any, x_start: float, x_end: float) -> TextSpan:
+            sz = float(getattr(ref_char, "size", 10.0))
+            bl = _char_baseline(ref_char)
+            return TextSpan(
+                text=" ",
+                x0=x_start,
+                y0=ph - float(ref_char.y1),
+                x1=max(x_end, x_start + 1.0),
+                y1=ph - float(ref_char.y0),
+                size=sz,
+                font=str(getattr(ref_char, "fontname", "")),
+                is_bold=False,
+                is_italic=False,
+                baseline_y=bl,
+            )
+
+        def _chars_to_spans(chars: list[Any], explicit_gaps: set[int] | None = None) -> list[TextSpan]:
             nonlocal non_ws
+            spans: list[TextSpan] = []
+            cur_chars: list[Any] = []
+            cur_key: tuple[str, float, float] | None = None
+
+            def flush_chars() -> None:
+                nonlocal non_ws
+                if not cur_chars:
+                    return
+                txt = "".join(c.get_text() for c in cur_chars)
+                non_ws += sum(1 for ch in txt if not ch.isspace())
+                sx0 = min(float(c.x0) for c in cur_chars)
+                sx1 = max(float(c.x1) for c in cur_chars)
+                sy0 = min(ph - float(c.y1) for c in cur_chars)
+                sy1 = max(ph - float(c.y0) for c in cur_chars)
+                font = str(getattr(cur_chars[0], "fontname", ""))
+                size = float(getattr(cur_chars[0], "size", 10.0))
+                is_bold, is_italic = _font_flags(font)
+                bl = sum(_char_baseline(c) for c in cur_chars) / len(cur_chars)
+                spans.append(
+                    TextSpan(
+                        text=txt,
+                        x0=sx0,
+                        y0=sy0,
+                        x1=sx1,
+                        y1=sy1,
+                        size=size,
+                        font=font,
+                        is_bold=is_bold,
+                        is_italic=is_italic,
+                        baseline_y=bl,
+                    )
+                )
+                cur_chars.clear()
+
+            prev_ch: Any = None
+            for idx, ch in enumerate(chars):
+                ch_txt = ch.get_text()
+                if not ch_txt or ch_txt == "\n":
+                    continue
+                if ch_txt.isspace():
+                    flush_chars()
+                    if spans and spans[-1].text != " ":
+                        ref = prev_ch or ch
+                        spans.append(_make_space_span(ref, float(ch.x0), float(ch.x1)))
+                    cur_key = None
+                    prev_ch = ch
+                    continue
+
+                bl = _char_baseline(ch)
+                sz = float(ch.size)
+                key = (str(ch.fontname), round(sz, 1), round(bl, 1))
+                need_space = bool(explicit_gaps and idx in explicit_gaps)
+                if prev_ch is not None and not need_space:
+                    gap = float(ch.x0) - float(prev_ch.x1)
+                    ref_sz = min(sz, float(getattr(prev_ch, "size", sz)))
+                    if gap > max(1.6, ref_sz * 0.24):
+                        need_space = True
+
+                if need_space:
+                    flush_chars()
+                    if spans and spans[-1].text != " ":
+                        spans.append(_make_space_span(prev_ch or ch, float(prev_ch.x1) if prev_ch else float(ch.x0), float(ch.x0)))
+                    cur_key = None
+                elif cur_key is not None and key != cur_key:
+                    flush_chars()
+
+                cur_key = key
+                cur_chars.append(ch)
+                prev_ch = ch
+
+            flush_chars()
+            return spans
+
+        def walk(elem: Any) -> None:
+            if isinstance(elem, (LTLine, LTRect, LTCurve)):
+                x0, y0_bl, x1, y1_bl = elem.bbox
+                y0, y1 = ph - y1_bl, ph - y0_bl
+                if (x1 - x0) >= 8.0 and (y1 - y0) <= 3.0:
+                    h_rules.append(((y0 + y1) / 2.0, float(x0), float(x1)))
             if isinstance(elem, (LTImage, LTFigure)):
                 x0, y0_bl, x1, y1_bl = elem.bbox
                 y0, y1 = ph - y1_bl, ph - y0_bl
@@ -371,66 +496,45 @@ class PdfDocumentExtractor:
                     graphics.append(GraphicRegion(float(x0), float(y0), float(x1), float(y1), "figure"))
                 return
             if isinstance(elem, LTTextLine):
-                spans: list[TextSpan] = []
-                cur_chars: list[Any] = []
-                cur_key: tuple[str, float, float] | None = None
-
-                def flush_chars() -> None:
-                    nonlocal non_ws
-                    if not cur_chars:
-                        return
-                    txt = "".join(c.get_text() for c in cur_chars)
-                    non_ws += sum(1 for ch in txt if not ch.isspace())
-                    sx0 = min(float(c.x0) for c in cur_chars)
-                    sx1 = max(float(c.x1) for c in cur_chars)
-                    sy0 = min(ph - float(c.y1) for c in cur_chars)
-                    sy1 = max(ph - float(c.y0) for c in cur_chars)
-                    font = str(getattr(cur_chars[0], "fontname", ""))
-                    size = float(getattr(cur_chars[0], "size", 10.0))
-                    is_bold, is_italic = _font_flags(font)
-                    spans.append(
-                        TextSpan(
-                            text=txt,
-                            x0=sx0,
-                            y0=sy0,
-                            x1=sx1,
-                            y1=sy1,
-                            size=size,
-                            font=font,
-                            is_bold=is_bold,
-                            is_italic=is_italic,
-                            baseline_y=sy1,
-                        )
-                    )
-                    cur_chars.clear()
-
+                chars: list[Any] = []
+                explicit_gaps: set[int] = set()
+                pending_space = False
                 for ch in elem:
                     if isinstance(ch, LTChar):
-                        key = (str(ch.fontname), round(float(ch.size), 1), round(ph - float(ch.y0), 1))
-                        if cur_key is not None and key != cur_key:
-                            flush_chars()
-                        cur_key = key
-                        cur_chars.append(ch)
+                        if pending_space and chars:
+                            explicit_gaps.add(len(chars))
+                        pending_space = False
+                        chars.append(ch)
                     else:
                         txt = ch.get_text()
-                        if txt and txt != "\n":
-                            if cur_chars:
-                                cur_chars[-1]  # keep grouping whitespace inside span
-                                spans.append(
-                                    TextSpan(
-                                        text=txt,
-                                        x0=float(cur_chars[-1].x1),
-                                        y0=ph - float(cur_chars[-1].y1),
-                                        x1=float(cur_chars[-1].x1) + 2.0,
-                                        y1=ph - float(cur_chars[-1].y0),
-                                        size=float(cur_chars[-1].size),
-                                        font=str(cur_chars[-1].fontname),
-                                        is_bold=False,
-                                        is_italic=False,
-                                        baseline_y=ph - float(cur_chars[-1].y0),
-                                    )
-                                )
-                flush_chars()
+                        if txt and txt != "\n" and any(c.isspace() for c in txt):
+                            pending_space = True
+
+                if not chars:
+                    return
+
+                # Detect out-of-order X draw stream (e.g., separate math-symbol font pass like "Re z ( ) =").
+                has_x_backtrack = any(
+                    float(chars[i + 1].x0) < float(chars[i].x0) - max(1.0, float(chars[i].size) * 0.25)
+                    for i in range(len(chars) - 1)
+                )
+                # Ensure we don't flatten vertically stacked numerator/denominator chars into one X-sorted stream.
+                has_vertical_stack = False
+                if has_x_backtrack:
+                    for i in range(len(chars) - 1):
+                        a, b = chars[i], chars[i + 1]
+                        x_ov = min(float(a.x1), float(b.x1)) - max(float(a.x0), float(b.x0))
+                        y_sep = abs(((ph - float(a.y0)) + (ph - float(a.y1))) / 2.0 - ((ph - float(b.y0)) + (ph - float(b.y1))) / 2.0)
+                        if x_ov > 1.0 and y_sep > max(float(a.size), float(b.size)) * 0.55:
+                            has_vertical_stack = True
+                            break
+
+                if has_x_backtrack and not has_vertical_stack:
+                    sorted_chars = sorted(chars, key=lambda c: (float(c.x0), ph - float(c.y1)))
+                    spans = _chars_to_spans(sorted_chars, explicit_gaps=None)
+                else:
+                    spans = _chars_to_spans(chars, explicit_gaps=explicit_gaps)
+
                 if spans:
                     lx0, ly0_bl, lx1, ly1_bl = elem.bbox
                     lines.append(
@@ -455,6 +559,7 @@ class PdfDocumentExtractor:
             lines=lines,
             graphics=graphics,
             tables=[],
+            h_rules=h_rules,
             non_ws_char_count=non_ws,
         )
 

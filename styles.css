@@ -2,7 +2,52 @@
 .pdfdown-toolbar {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pdfdown-saved-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: clamp(140px, 24vw, 300px);
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #71717a;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.pdfdown-saved-prefix {
+  flex: none;
+}
+
+.pdfdown-saved-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+.pdfdown-saved-path:hover {
+  color: #18181b;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.dark .pdfdown-saved-path {
+  color: #a1a1aa;
+}
+
+.dark .pdfdown-saved-path:hover {
+  color: #f4f4f5;
 }
 
 .pdfdown-export-btn {

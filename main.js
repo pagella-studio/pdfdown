@@ -107,8 +107,9 @@
     const converterScript = joinPath(pluginDir, "py", "converter.py");
     const manifestPath = joinPath(pluginDir, "assets-manifest.json");
 
-    // Per-PDF active job state so multiple open PDF tabs stay completely isolated.
+    // Per-PDF active job and last saved path state so multiple open PDF tabs stay completely isolated.
     const jobsByPath = new Map();
+    const savedByPath = new Map();
     const toolbarListeners = new Set();
     const settingsListeners = new Set();
 
@@ -227,17 +228,7 @@
     }
 
     function resolveOutputRoot(pdfPath) {
-      const folders = api.workspace.getFolders();
-      if (Array.isArray(folders) && folders.length > 0) {
-        const pdfNorm = normKey(pdfPath);
-        const owner = folders.find((f) => {
-          const fNorm = normKey(f).replace(/\/+$/, "");
-          return pdfNorm === fNorm || pdfNorm.startsWith(fNorm + "/");
-        });
-        const workspaceRoot = owner || folders[0];
-        return joinPath(workspaceRoot, "PDFdown");
-      }
-      return joinPath(dirname(pdfPath), "PDFdown");
+      return dirname(pdfPath);
     }
 
     async function startExport(pdfPath) {
@@ -307,6 +298,11 @@
                 return;
               }
               if (donePayload && donePayload.mdPath) {
+                savedByPath.set(key, {
+                  mdPath: donePayload.mdPath,
+                  outputDir: dirname(donePayload.mdPath),
+                });
+                notifyToolbars();
                 const summary = `已导出 Markdown（${donePayload.pages} 页，${donePayload.figures} 图，${donePayload.tables} 表，${donePayload.formulas} 公式）`;
                 api.notify(summary);
                 void api.git.refreshWorkspace().catch(() => {});
@@ -397,6 +393,27 @@
             pill.append(spinner, text, cancelBtn);
             root.appendChild(pill);
             return;
+          }
+
+          const saved = savedByPath.get(key);
+          if (saved && saved.outputDir) {
+            const savedBtn = container.ownerDocument.createElement("button");
+            savedBtn.type = "button";
+            savedBtn.className = "pdfdown-saved-path";
+            savedBtn.title = `已保存至：${saved.outputDir}\n点击打开 Markdown 文件`;
+            const savedPrefix = container.ownerDocument.createElement("span");
+            savedPrefix.className = "pdfdown-saved-prefix";
+            savedPrefix.textContent = "已保存至";
+            const savedDir = container.ownerDocument.createElement("span");
+            savedDir.className = "pdfdown-saved-dir";
+            savedDir.textContent = saved.outputDir;
+            savedBtn.append(savedPrefix, savedDir);
+            savedBtn.addEventListener("click", () => {
+              void api.workspace.openFile(saved.mdPath, { targetGroup: "other" }).catch(() => {
+                void api.workspace.openFile(saved.mdPath).catch(() => {});
+              });
+            });
+            root.appendChild(savedBtn);
           }
 
           const btn = container.ownerDocument.createElement("button");
@@ -515,7 +532,7 @@
           const h3 = doc.createElement("h3");
           h3.textContent = "本地依赖";
           const sub = doc.createElement("p");
-          sub.textContent = "静默驻留本地，补全后离线运行。";
+          sub.textContent = "依赖保存在本地，下载完成后可离线使用。";
           headText.append(h3, sub);
 
           const badge = doc.createElement("span");
@@ -679,10 +696,10 @@
 
           const outNote = doc.createElement("p");
           outNote.className = "pdfdown-note";
-          outNote.append(doc.createTextNode("导出至 "));
+          outNote.append(doc.createTextNode("导出至源 PDF 同级目录的 "));
           const outCode = doc.createElement("code");
-          outCode.textContent = "PDFdown/<论文名>/";
-          outNote.append(outCode, doc.createTextNode("，仅支持含文字层的 PDF。"));
+          outCode.textContent = "<论文名>/";
+          outNote.append(outCode, doc.createTextNode(" 下，仅支持含文字层的 PDF。"));
           advCard.appendChild(outNote);
 
           root.appendChild(advCard);
