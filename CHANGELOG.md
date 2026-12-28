@@ -1,8 +1,10 @@
-# Changelog
+# 更新日志
 
-All notable changes to PDFdown are documented in this file.
+本文件记录 PDFdown 的所有重要变更。
 
-## [Unreleased]
+## [未发布]
+
+## [1.0.1] - 2026-12-28
 
 ### 新增
 - 导出完成后在 PDF 工具栏「导出 Markdown」按钮左侧显示已保存目录路径，悬停查看完整路径、点击可打开导出的 Markdown 文件。

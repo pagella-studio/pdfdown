@@ -1,12 +1,22 @@
 {
   "id": "pdfdown",
   "name": "PDFdown",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Pagella Studio",
   "repository": "pagella-studio/pdfdown",
   "description": "将文字型 PDF 离线转换为结构化 Markdown。",
-  "releaseNotes": "首个开源版本。",
+  "releaseNotes": "默认导出至源 PDF 同级目录并显示已保存路径，全面加固版面、公式、表格与参考文献提取准确性。",
   "changelog": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-28",
+      "summary": "导出体验优化与提取引擎加固",
+      "items": [
+        { "tag": "feat", "text": "默认导出至源 PDF 同级目录，并在 PDF 工具栏按钮左侧显示可点击打开的已保存路径" },
+        { "tag": "fix", "text": "修复字符空格错位、乱序绘制、双栏阅读顺序、行内分式与跨栏参考文献断条问题" },
+        { "tag": "fix", "text": "加固公式编号配对、解码防重复与 LaTeX 校验降级，以及子图合并与矢量线三线表/多级表头还原" }
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-27",
