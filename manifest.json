@@ -1,12 +1,21 @@
 {
   "id": "pdfdown",
   "name": "PDFdown",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "Pagella Studio",
   "repository": "pagella-studio/pdfdown",
   "description": "将文字型 PDF 离线转换为结构化 Markdown。",
-  "releaseNotes": "对接 Pagella 统一状态色 Token 与设置卡片样式，回退色值对齐默认中性配色。",
+  "releaseNotes": "对齐导出按钮与进度提示样式，将 PDF 工具栏导出按钮改为纯图标并在悬停提示中显示名称。",
   "changelog": [
+    {
+      "version": "1.0.3",
+      "date": "2026-12-29",
+      "summary": "导出按钮样式对齐与纯图标化",
+      "items": [
+        { "tag": "ui", "text": "对齐导出按钮与进度提示的圆角、底色和扁平样式" },
+        { "tag": "ui", "text": "PDF 工具栏的导出按钮改为纯图标，在悬停提示中显示名称" }
+      ]
+    },
     {
       "version": "1.0.2",
       "date": "2026-12-29",

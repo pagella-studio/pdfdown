@@ -419,9 +419,9 @@
           const btn = container.ownerDocument.createElement("button");
           btn.type = "button";
           btn.className = "pdfdown-export-btn";
-          btn.title = "将当前文字型 PDF 导出为 Markdown";
+          btn.title = "导出 Markdown（当前文字型 PDF）";
           btn.setAttribute("aria-label", "导出 Markdown");
-          btn.innerHTML = `${ICON_EXPORT}<span>导出 Markdown</span>`;
+          btn.innerHTML = ICON_EXPORT;
           btn.addEventListener("click", () => {
             void startExport(pdfPath);
           });

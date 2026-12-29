@@ -172,6 +172,10 @@ test("PDFdown shows toast when dependencies are missing", async () => {
 
   const btn = host.find((el) => el.className === "pdfdown-export-btn");
   assert.ok(btn);
+  assert.match(btn.innerHTML, /<svg\b/);
+  assert.doesNotMatch(btn.innerHTML, /<span>/);
+  assert.equal(btn.getAttribute("aria-label"), "导出 Markdown");
+  assert.ok(btn.title.includes("导出 Markdown"));
   btn.click();
   await new Promise((r) => setTimeout(r, 20));
 
