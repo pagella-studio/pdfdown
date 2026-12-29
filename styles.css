@@ -1,12 +1,12 @@
 /* PDFdown toolbar button & in-place progress (matched to mord & PDFView) */
 .pdfdown-toolbar,
 .pdfdown-settings {
-  --pd-panel: var(--surface-1, #fafafa);
+  --pd-panel: var(--surface-1, #f4f4f5);
   --pd-raised: var(--surface-0, #ffffff);
   --pd-border: var(--border-subtle, #e4e4e7);
   --pd-input-border: var(--pd-border);
   --pd-focus: var(--pagella-accent, #18181b);
-  --pd-highlight: var(--pagella-accent-fill, #e4e4e7);
+  --pd-highlight: var(--pagella-accent-fill, #ebebee);
   --pd-text: var(--text-primary, #18181b);
   --pd-muted: var(--text-secondary, #52525b);
   --pd-inverse-bg: var(--pagella-primary, #18181b);
@@ -18,15 +18,15 @@
 }
 
 .dark :is(.pdfdown-toolbar, .pdfdown-settings) {
-  --pd-panel: var(--surface-1, #1b1b1c);
-  --pd-raised: var(--surface-0, #151517);
-  --pd-border: var(--border-subtle, #2c2c2e);
-  --pd-focus: var(--pagella-accent, #f4f4f5);
-  --pd-highlight: var(--pagella-accent-fill, #2c2c2e);
-  --pd-text: var(--text-primary, #f9fafb);
+  --pd-panel: var(--surface-1, #141416);
+  --pd-raised: var(--surface-0, #19191b);
+  --pd-border: var(--border-subtle, #2a2a2e);
+  --pd-focus: var(--pagella-accent, #e4e4e7);
+  --pd-highlight: var(--pagella-accent-fill, #262629);
+  --pd-text: var(--text-primary, #f4f4f5);
   --pd-muted: var(--text-secondary, #a1a1aa);
-  --pd-inverse-bg: var(--pagella-primary, #f4f4f5);
-  --pd-inverse-fg: var(--pagella-on-primary, #111113);
+  --pd-inverse-bg: var(--pagella-primary, #d4d4d8);
+  --pd-inverse-fg: var(--pagella-on-primary, #141416);
   --pd-ok: var(--pagella-ok, #4ade80);
   --pd-warn: var(--pagella-warn, #fbbf24);
   --pd-danger: var(--pagella-danger, #f87171);
@@ -212,10 +212,10 @@
 }
 
 .pdfdown-card {
-  border: 1px solid var(--pd-border);
-  border-radius: var(--pagella-radius-lg, 15px);
+  border: 1px solid color-mix(in oklab, var(--pd-border) 75%, transparent);
+  border-radius: var(--pagella-radius-md, 10px);
   padding: 16px;
-  background: var(--pd-panel);
+  background: color-mix(in oklab, var(--pd-text) 2.5%, transparent);
   display: flex;
   flex-direction: column;
   gap: 14px;

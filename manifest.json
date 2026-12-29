@@ -1,12 +1,22 @@
 {
   "id": "pdfdown",
   "name": "PDFdown",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Pagella Studio",
   "repository": "pagella-studio/pdfdown",
   "description": "将文字型 PDF 离线转换为结构化 Markdown。",
-  "releaseNotes": "默认导出至源 PDF 同级目录并显示已保存路径，全面加固版面、公式、表格与参考文献提取准确性。",
+  "releaseNotes": "对接 Pagella 统一状态色 Token 与设置卡片样式，回退色值对齐默认中性配色。",
   "changelog": [
+    {
+      "version": "1.0.2",
+      "date": "2026-12-29",
+      "summary": "主题 Token 对接与界面对齐",
+      "items": [
+        { "tag": "ui", "text": "对接 Pagella 统一语义状态 Token（--pagella-ok / --pagella-warn / --pagella-danger 及错误框底色），回退色值对齐默认中性配色" },
+        { "tag": "ui", "text": "对齐设置卡片样式与默认中性回退色值" },
+        { "tag": "ui", "text": "设置面板与 PDF 工具栏的导出、路径和进度控件使用 Pagella 的配色和圆角" }
+      ]
+    },
     {
       "version": "1.0.1",
       "date": "2026-12-28",
