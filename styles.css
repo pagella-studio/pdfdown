@@ -1,4 +1,36 @@
 /* PDFdown toolbar button & in-place progress (matched to mord & PDFView) */
+.pdfdown-toolbar,
+.pdfdown-settings {
+  --pd-panel: var(--surface-1, #f2f2ee);
+  --pd-raised: var(--surface-0, #fffefa);
+  --pd-border: var(--border-subtle, #deded7);
+  --pd-input-border: var(--pd-border);
+  --pd-focus: var(--pagella-accent, #536e61);
+  --pd-highlight: var(--pagella-accent-fill, #e4ebe4);
+  --pd-text: var(--text-primary, #292d2a);
+  --pd-muted: var(--text-secondary, #626a63);
+  --pd-inverse-bg: var(--pagella-primary, #263d32);
+  --pd-inverse-fg: var(--pagella-on-primary, #fff);
+  --pd-ok: #16a34a;
+  --pd-warn: #d97706;
+  --pd-danger: #dc2626;
+}
+
+.dark :is(.pdfdown-toolbar, .pdfdown-settings) {
+  --pd-panel: var(--surface-1, #191d1a);
+  --pd-raised: var(--surface-0, #202320);
+  --pd-border: var(--border-subtle, #353b36);
+  --pd-focus: var(--pagella-accent, #a9c6ae);
+  --pd-highlight: var(--pagella-accent-fill, #34453b);
+  --pd-text: var(--text-primary, #e6e9e4);
+  --pd-muted: var(--text-secondary, #aab4ab);
+  --pd-inverse-bg: var(--pagella-primary, #d8e7d7);
+  --pd-inverse-fg: var(--pagella-on-primary, #26382b);
+  --pd-ok: #4ade80;
+  --pd-warn: #fbbf24;
+  --pd-danger: #f87171;
+}
+
 .pdfdown-toolbar {
   display: inline-flex;
   align-items: center;
@@ -13,9 +45,9 @@
   max-width: clamp(140px, 24vw, 300px);
   padding: 2px 6px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--pagella-radius-sm, 7px);
   background: transparent;
-  color: #71717a;
+  color: var(--pd-muted);
   font-size: 11px;
   line-height: 1.4;
   white-space: nowrap;
@@ -38,17 +70,11 @@
 }
 
 .pdfdown-saved-path:hover {
-  color: #18181b;
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: var(--pd-text);
+  background: var(--pd-highlight);
 }
 
-.dark .pdfdown-saved-path {
-  color: #a1a1aa;
-}
 
-.dark .pdfdown-saved-path:hover {
-  color: #f4f4f5;
-}
 
 .pdfdown-export-btn {
   display: inline-flex;
@@ -59,9 +85,9 @@
   min-height: 24px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
-  background: #18181b;
-  color: #ffffff;
+  border-radius: var(--pagella-radius-sm, 7px);
+  background: var(--pd-inverse-bg);
+  color: var(--pd-inverse-fg);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -72,12 +98,12 @@
 }
 
 .pdfdown-export-btn:hover:not(:disabled) {
-  background: #27272a;
+  opacity: 0.88;
 }
 
 .pdfdown-export-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.7);
+  outline: 2px solid var(--pd-focus);
+  outline-offset: -2px;
 }
 
 .pdfdown-export-btn:disabled {
@@ -85,14 +111,7 @@
   cursor: not-allowed;
 }
 
-.dark .pdfdown-export-btn {
-  background: #f9fafb;
-  color: #151517;
-}
 
-.dark .pdfdown-export-btn:hover:not(:disabled) {
-  background: #ffffff;
-}
 
 .pdfdown-export-btn svg {
   width: 13px;
@@ -106,19 +125,15 @@
   gap: 6px;
   height: 26px;
   padding: 0 4px 0 8px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  background: rgba(255, 255, 255, 0.72);
-  color: #27272a;
+  border-radius: var(--pagella-radius-sm, 7px);
+  border: 1px solid var(--pd-border);
+  background: var(--pd-panel);
+  color: var(--pd-text);
   font-size: 11.5px;
   line-height: 1;
   white-space: nowrap;
 }
 
-.dark .pdfdown-progress-pill {
-  background: #222224;
-  color: #e4e4e7;
-}
 
 .pdfdown-spinner {
   width: 12px;
@@ -150,7 +165,7 @@
   height: 20px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--pagella-radius-sm, 7px);
   background: transparent;
   color: inherit;
   opacity: 0.72;
@@ -161,12 +176,9 @@
 .pdfdown-cancel-btn:hover {
   opacity: 1;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  color: #dc2626;
+  color: var(--pd-danger);
 }
 
-.dark .pdfdown-cancel-btn:hover {
-  color: #f87171;
-}
 
 .pdfdown-cancel-btn svg {
   width: 12px;
@@ -175,37 +187,10 @@
 
 /* PDFdown settings page (unified with Pagella SettingsView) */
 .pdfdown-settings {
-  --pd-panel: #fafafa;
-  --pd-raised: #ffffff;
-  --pd-border: #e4e4e7;
-  --pd-input-border: #e4e4e7;
-  --pd-focus: #71717a;
-  --pd-text: #18181b;
-  --pd-muted: #71717a;
-  --pd-inverse-bg: #18181b;
-  --pd-inverse-fg: #ffffff;
-  --pd-ok: #16a34a;
-  --pd-warn: #d97706;
-  --pd-danger: #dc2626;
   display: flex;
   flex-direction: column;
   gap: 20px;
   color: var(--pd-text);
-}
-
-.dark .pdfdown-settings {
-  --pd-panel: #1b1b1c;
-  --pd-raised: #18181a;
-  --pd-border: #2c2c2e;
-  --pd-input-border: #3f3f46;
-  --pd-focus: #63666c;
-  --pd-text: #f9fafb;
-  --pd-muted: #a1a1aa;
-  --pd-inverse-bg: #f9fafb;
-  --pd-inverse-fg: #18181b;
-  --pd-ok: #4ade80;
-  --pd-warn: #fbbf24;
-  --pd-danger: #f87171;
 }
 
 .pdfdown-settings-header h1 {
@@ -226,7 +211,7 @@
 
 .pdfdown-card {
   border: 1px solid var(--pd-border);
-  border-radius: 12px;
+  border-radius: var(--pagella-radius-lg, 15px);
   padding: 16px;
   background: var(--pd-panel);
   display: flex;
@@ -307,7 +292,7 @@
   gap: 12px;
   padding: 10px 12px;
   border: 1px solid var(--pd-border);
-  border-radius: 8px;
+  border-radius: var(--pagella-radius-sm, 7px);
   background: var(--pd-raised);
 }
 
@@ -347,7 +332,7 @@
   gap: 6px;
   padding: 10px 12px;
   border: 1px solid var(--pd-border);
-  border-radius: 8px;
+  border-radius: var(--pagella-radius-sm, 7px);
   background: var(--pd-raised);
 }
 
@@ -389,7 +374,7 @@
   gap: 6px;
   height: 34px;
   padding: 0 13px;
-  border-radius: 8px;
+  border-radius: var(--pagella-radius-sm, 7px);
   border: 1px solid var(--pd-input-border);
   background: var(--pd-raised);
   color: var(--pd-text);
@@ -400,7 +385,7 @@
 }
 
 .pdfdown-btn:hover:not(:disabled) {
-  background: rgba(128, 128, 128, 0.1);
+  background: var(--pd-highlight);
 }
 
 .pdfdown-btn:disabled {
@@ -435,7 +420,7 @@
   height: 34px;
   padding: 0 10px;
   border: 1px solid var(--pd-input-border);
-  border-radius: 8px;
+  border-radius: var(--pagella-radius-sm, 7px);
   background: var(--pd-raised);
   color: var(--pd-text);
   font-size: 12px;
@@ -462,7 +447,7 @@
 
 .pdfdown-error-box {
   padding: 9px 11px;
-  border-radius: 8px;
+  border-radius: var(--pagella-radius-sm, 7px);
   border: 1px solid color-mix(in srgb, var(--pd-danger) 35%, transparent);
   background: color-mix(in srgb, var(--pd-danger) 8%, transparent);
   color: var(--pd-danger);
