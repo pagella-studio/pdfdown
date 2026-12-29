@@ -1,34 +1,36 @@
 /* PDFdown toolbar button & in-place progress (matched to mord & PDFView) */
 .pdfdown-toolbar,
 .pdfdown-settings {
-  --pd-panel: var(--surface-1, #f2f2ee);
-  --pd-raised: var(--surface-0, #fffefa);
-  --pd-border: var(--border-subtle, #deded7);
+  --pd-panel: var(--surface-1, #fafafa);
+  --pd-raised: var(--surface-0, #ffffff);
+  --pd-border: var(--border-subtle, #e4e4e7);
   --pd-input-border: var(--pd-border);
-  --pd-focus: var(--pagella-accent, #536e61);
-  --pd-highlight: var(--pagella-accent-fill, #e4ebe4);
-  --pd-text: var(--text-primary, #292d2a);
-  --pd-muted: var(--text-secondary, #626a63);
-  --pd-inverse-bg: var(--pagella-primary, #263d32);
-  --pd-inverse-fg: var(--pagella-on-primary, #fff);
-  --pd-ok: #16a34a;
-  --pd-warn: #d97706;
-  --pd-danger: #dc2626;
+  --pd-focus: var(--pagella-accent, #18181b);
+  --pd-highlight: var(--pagella-accent-fill, #e4e4e7);
+  --pd-text: var(--text-primary, #18181b);
+  --pd-muted: var(--text-secondary, #52525b);
+  --pd-inverse-bg: var(--pagella-primary, #18181b);
+  --pd-inverse-fg: var(--pagella-on-primary, #ffffff);
+  --pd-ok: var(--pagella-ok, #15803d);
+  --pd-warn: var(--pagella-warn, #b45309);
+  --pd-danger: var(--pagella-danger, #dc2626);
+  --pd-danger-fill: var(--pagella-danger-fill, rgba(220, 38, 38, 0.08));
 }
 
 .dark :is(.pdfdown-toolbar, .pdfdown-settings) {
-  --pd-panel: var(--surface-1, #191d1a);
-  --pd-raised: var(--surface-0, #202320);
-  --pd-border: var(--border-subtle, #353b36);
-  --pd-focus: var(--pagella-accent, #a9c6ae);
-  --pd-highlight: var(--pagella-accent-fill, #34453b);
-  --pd-text: var(--text-primary, #e6e9e4);
-  --pd-muted: var(--text-secondary, #aab4ab);
-  --pd-inverse-bg: var(--pagella-primary, #d8e7d7);
-  --pd-inverse-fg: var(--pagella-on-primary, #26382b);
-  --pd-ok: #4ade80;
-  --pd-warn: #fbbf24;
-  --pd-danger: #f87171;
+  --pd-panel: var(--surface-1, #1b1b1c);
+  --pd-raised: var(--surface-0, #151517);
+  --pd-border: var(--border-subtle, #2c2c2e);
+  --pd-focus: var(--pagella-accent, #f4f4f5);
+  --pd-highlight: var(--pagella-accent-fill, #2c2c2e);
+  --pd-text: var(--text-primary, #f9fafb);
+  --pd-muted: var(--text-secondary, #a1a1aa);
+  --pd-inverse-bg: var(--pagella-primary, #f4f4f5);
+  --pd-inverse-fg: var(--pagella-on-primary, #111113);
+  --pd-ok: var(--pagella-ok, #4ade80);
+  --pd-warn: var(--pagella-warn, #fbbf24);
+  --pd-danger: var(--pagella-danger, #f87171);
+  --pd-danger-fill: var(--pagella-danger-fill, rgba(248, 113, 113, 0.12));
 }
 
 .pdfdown-toolbar {
@@ -449,7 +451,7 @@
   padding: 9px 11px;
   border-radius: var(--pagella-radius-sm, 7px);
   border: 1px solid color-mix(in srgb, var(--pd-danger) 35%, transparent);
-  background: color-mix(in srgb, var(--pd-danger) 8%, transparent);
+  background: var(--pd-danger-fill);
   color: var(--pd-danger);
   font-size: 12px;
   line-height: 1.5;

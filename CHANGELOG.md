@@ -6,6 +6,7 @@
 
 ### 界面
 
+- 对接 Pagella 统一语义状态 Token（`--pagella-ok` / `--pagella-warn` / `--pagella-danger` 及错误框底色），回退色值对齐默认中性配色。
 - 设置面板与 PDF 工具栏的导出、路径和进度控件使用 Pagella 的配色和圆角。
 
 ## [1.0.1] - 2026-12-28
